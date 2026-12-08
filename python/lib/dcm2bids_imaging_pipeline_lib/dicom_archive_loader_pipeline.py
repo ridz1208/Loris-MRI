@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import lib.exitcode
+from lib.db.queries.file import count_native_mri_files
 from lib.dcm2bids_imaging_pipeline_lib.base_pipeline import BasePipeline
 from lib.logging import log_error_exit, log_verbose
 
@@ -411,19 +412,21 @@ class DicomArchiveLoaderPipeline(BasePipeline):
         updated:
             - `Inserting`              => 0 (since the processing on that upload is finished)
             - `InsertionComplete`      => 1 (since the insertion has been completed)
-            - `number_of_mincInserted` => total number of NIfTI files found in the `files` table for
-                                          the `TarchiveID` associated to the upload
+            - `number_of_mincInserted` => native files registered for the upload's archive and visit
             - `number_of_mincCreated`  => number of NIfTI files created by dcm2niix to consider for
                                           insertion
             - `SessionID`              => `SessionID` associated to the upload
         """
 
-        # Update the MRI upload.
-        self.mri_upload.inserting = False
-        self.mri_upload.insertion_complete = True
-        self.mri_upload.number_of_minc_inserted = len(self.dicom_archive.mri_files)
-        self.mri_upload.number_of_minc_created = len(self.nifti_files_to_insert)
-        self.mri_upload.session = self.session
+        upload = self.mri_upload
+        self.env.db.refresh(upload, with_for_update=True)
+        upload.number_of_minc_inserted = count_native_mri_files(
+            self.env.db, self.dicom_archive.id, self.session.id
+        )
+        upload.inserting = False
+        upload.insertion_complete = True
+        upload.number_of_minc_created = len(self.nifti_files_to_insert)
+        upload.session = self.session
         self.env.db.commit()
 
     def _get_summary_of_insertion(self):

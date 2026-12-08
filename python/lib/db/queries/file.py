@@ -1,11 +1,24 @@
 from pathlib import Path
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session as Database
 
 from lib.db.models.file import DbFile
 from lib.db.models.file_parameter import DbFileParameter
 from lib.db.models.parameter_type import DbParameterType
+
+
+def count_native_mri_files(db: Database, archive_id: int, session_id: int) -> int:
+    """Count native files registered for a DICOM archive and visit."""
+    return db.execute(
+        select(func.count())
+        .select_from(DbFile)
+        .where(
+            DbFile.dicom_archive_id == archive_id,
+            DbFile.session_id == session_id,
+            DbFile.output_type == 'native',
+        )
+    ).scalar_one()
 
 
 def try_get_file_with_unique_combination(

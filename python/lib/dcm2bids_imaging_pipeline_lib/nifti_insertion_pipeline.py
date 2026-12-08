@@ -13,7 +13,7 @@ from loris_utils.crypto import compute_file_blake2b_hash, compute_file_md5_hash
 
 import lib.exitcode
 from lib.db.queries.dicom_archive import try_get_dicom_archive_series_with_series_uid_echo_time
-from lib.db.queries.file import try_get_file_with_hash
+from lib.db.queries.file import count_native_mri_files, try_get_file_with_hash
 from lib.db.queries.mri_scan_type import try_get_mri_scan_type_with_id, try_get_mri_scan_type_with_name
 from lib.dcm2bids_imaging_pipeline_lib.base_pipeline import BasePipeline
 from lib.get_session_info import SessionConfigError, get_dicom_archive_session_info
@@ -677,6 +677,10 @@ class NiftiInsertionPipeline(BasePipeline):
             ).date()
         file_type = get_check_bids_imaging_file_type_from_extension(self.env, Path(nifti_rel_path))
 
+        upload = self.mri_upload
+        # Serialize registration and recounts for the same upload.
+        self.env.db.refresh(upload, with_for_update=True)
+
         file = register_mri_file(
             self.env,
             Path(nifti_rel_path),
@@ -694,6 +698,15 @@ class NiftiInsertionPipeline(BasePipeline):
         )
 
         register_mri_file_parameters(self.env, file, scan_param)
+
+        if (
+            file.dicom_archive_id is not None
+            and upload.dicom_archive_id == file.dicom_archive_id
+            and upload.session_id == file.session_id
+        ):
+            upload.number_of_minc_inserted = count_native_mri_files(
+                self.env.db, file.dicom_archive_id, file.session_id
+            )
 
         self.env.db.commit()
 
