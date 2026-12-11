@@ -151,6 +151,9 @@ Note carefully the following arguments:
 
 ### 4.3.2 Rerunning the Imaging pipeline
 
+Before recovering a registered upload with the C-BIG Python pipeline,
+[verify the source archive and stage a recovery copy](scripts_md/prepare_mri_upload_recovery.md).
+
 - If one of the final steps such as the MINC (or BIDS) conversion is failing, you may
     wish to just re-run the `tarchiveLoader.pl` (or `run_dicom_archive_loader.py`) script.
     
