@@ -193,6 +193,25 @@ In cases where a subject was scanned in two scanner sessions as part of the same
   associate and display both sets of images acquired in both scanner sessions 
   under the same `session` table record. 
   
+### 4.3.4 Rehearsing raw DICOM ZIP ingestion
+
+Use [`run_capture_dicom_upload.py`](../python/scripts/run_capture_dicom_upload.py) with a
+private, socket-only MariaDB fixture. The fixture needs a seeded upload bound to
+the staged ZIP and an existing candidate session. Set `LORIS_CONFIG` to the
+fixture configuration with the `isolated.py` profile and `MYSQL_UNIX_PORT` to
+the fixture socket. The profile uses the `capture_validator_fixture` database
+and user on localhost. Run from the LORIS-MRI Python environment.
+
+```sh
+python python/scripts/run_capture_dicom_upload.py \
+  --fixture-root "$fixture_root" --upload-id "$upload_id" --zip "$zip_path"
+```
+
+Watch the JSON stage messages and process exit status. The importer and loader
+write their original output under the fixture's `logs/` directory. The wrapper
+preserves the source ZIP and any archive created by the attempt. Inspect those
+artifacts and the private catalog before trying a failed import again.
+
 ## 4.4 - MRI upload deletion script
 
 As of release 21.0 of LORIS-MRI, a deletion script has been added to the tools 
