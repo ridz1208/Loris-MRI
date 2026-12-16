@@ -4,9 +4,6 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-# cbig specific queries
-from cbig.database.queries.file import delete_file_entry, get_files_with_candidate_id
-from cbig.database.queries.file_parameter import delete_file_parameters
 from lib.config import get_data_dir_path_config
 from lib.config_file import load_config
 from lib.db.queries.candidate import try_get_candidate_with_psc_id
@@ -19,6 +16,10 @@ from lib.logging import log_error_exit
 from lib.make_env import make_env
 from loris_bids_utils.files.participants import BidsParticipantsTsvFile
 from sqlalchemy.orm import Session as Database
+
+# cbig specific queries
+from cbig.database.queries.file import delete_file_entry, get_files_with_candidate_id
+from cbig.database.queries.file_parameter import delete_file_parameters
 
 # Set from --verbose in main(). When False, only summaries and errors are printed.
 verbose = False
@@ -82,7 +83,7 @@ def main():
 
     # Environment and database
     config_file = load_config(args.profile)
-    env = make_env('delete_mri_bids', {}, config_file, args.verbose)
+    env = make_env('delete_mri_bids', args, config_file, args.verbose)
     db = env.db
 
     # Using only one of the two flags would leave the disk and the database out of sync

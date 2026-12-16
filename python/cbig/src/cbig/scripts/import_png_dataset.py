@@ -4,7 +4,6 @@
 
 import argparse
 from pathlib import Path
-from typing import Any
 
 import lib.exitcode
 from lib.config_file import load_config
@@ -89,13 +88,8 @@ def main():
 
     args = parser.parse_args()
 
-    # Listed in the log file header, which shows each option set for the run.
-    script_options: dict[str, Any] = {
-        name: {'value': value} for name, value in vars(args).items()
-    }
-
     config_file = load_config(args.profile)
-    env = make_env('import_png_dataset', script_options, config_file, args.verbose)
+    env = make_env('import_png_dataset', args, config_file, args.verbose)
 
     png_dir_path: Path = args.directory.resolve()
 

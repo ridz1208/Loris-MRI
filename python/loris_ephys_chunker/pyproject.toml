@@ -1,12 +1,13 @@
 [project]
 name = "loris-ephys-chunker"
-version = "27.0.0"
+version = "29.0.0"
 description = "The LORIS electrophysiology chunker"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 requires-python = ">= 3.11"
 dependencies = [
     "google",
+    "loris-utils",
     "mne",
     "mne-bids>=0.14",
     "numpy",
